@@ -1,6 +1,4 @@
-import sqlite3
-
-from database.init_db import DB_PATH
+from database.init_db import connect_db
 
 
 def create_team(guild_id, name, tag, game, captain_id):
@@ -18,7 +16,7 @@ def create_team(guild_id, name, tag, game, captain_id):
     if not 2 <= len(game) <= 40:
         raise ValueError("Game name must contain 2 to 40 characters.")
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = connect_db()
 
     try:
         cursor = connection.execute(
@@ -51,9 +49,23 @@ def create_team(guild_id, name, tag, game, captain_id):
         if cursor.rowcount == 0:
             raise ValueError("This team name or tag already exists.")
 
+        team_id = cursor.lastrowid
+
+        connection.execute(
+            """
+            INSERT INTO team_members (team_id, user_id)
+            VALUES (?, ?)
+            """,
+            (team_id, str(captain_id))
+        )
+
         connection.commit()
 
-        return cursor.lastrowid
+        return team_id
+
+    except Exception:
+        connection.rollback()
+        raise
 
     finally:
         connection.close()
@@ -64,7 +76,7 @@ def list_teams(guild_id, page=1):
     if page < 1:
         raise ValueError("Page must be greater than zero.")
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = connect_db()
 
     try:
         cursor = connection.execute(
@@ -89,7 +101,7 @@ def get_team(guild_id, team_id):
     if team_id < 1:
         raise ValueError("Invalid team ID.")
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = connect_db()
 
     try:
         cursor = connection.execute(
@@ -102,6 +114,35 @@ def get_team(guild_id, team_id):
         )
 
         return cursor.fetchone()
+
+    finally:
+        connection.close()
+
+
+def get_team_members(guild_id, team_id):
+
+    if team_id < 1:
+        raise ValueError("Invalid team ID.")
+
+    connection = connect_db()
+
+    try:
+        cursor = connection.execute(
+            """
+            SELECT team_members.user_id, team_members.joined_at
+            FROM team_members
+            INNER JOIN teams
+                ON team_members.team_id = teams.id
+            WHERE teams.guild_id = ?
+                AND teams.id = ?
+            ORDER BY
+                (team_members.user_id = teams.captain_id) DESC,
+                team_members.joined_at
+            """,
+            (str(guild_id), team_id)
+        )
+
+        return cursor.fetchall()
 
     finally:
         connection.close()

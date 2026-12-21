@@ -6,8 +6,15 @@ DB_PATH = BASE_DIR / "arenaforge.db"
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 
 
-def init_db():
+def connect_db():
     connection = sqlite3.connect(DB_PATH)
+    connection.execute("PRAGMA foreign_keys = ON")
+
+    return connection
+
+
+def init_db():
+    connection = connect_db()
 
     try:
         schema = SCHEMA_PATH.read_text(encoding="utf-8")

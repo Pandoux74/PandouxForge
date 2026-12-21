@@ -3,7 +3,7 @@
 > Build. Compete. Conquer.
 
 ![Status](https://img.shields.io/badge/Status-In_Development-orange)
-![Version](https://img.shields.io/badge/Version-v0.1.0--dev-7C3AED)
+![Version](https://img.shields.io/badge/Version-v0.2.0--dev-7C3AED)
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)

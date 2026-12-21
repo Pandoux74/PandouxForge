@@ -60,7 +60,7 @@ def register_general_commands(tree, client):
                     )
 
         embed.set_footer(
-            text="ArenaForge v0.1.0-dev | Developed by Pandoux74"
+            text="ArenaForge v0.2.0-dev | Developed by Pandoux74"
         )
 
         await interaction.response.send_message(

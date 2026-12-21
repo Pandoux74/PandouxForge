@@ -7,6 +7,8 @@ from bot.commands.general import register_general_commands
 from bot.commands.teams import register_team_commands
 from bot.commands.members import register_member_commands
 from bot.commands.invitations import register_invitation_commands
+from bot.commands.roster_actions import register_roster_commands
+from bot.commands.ownership import register_ownership_commands
 
 from database.init_db import init_db
 
@@ -38,6 +40,8 @@ register_general_commands(tree, client)
 register_team_commands(tree)
 register_member_commands(tree)
 register_invitation_commands(tree)
+register_roster_commands(tree)
+register_ownership_commands(tree)
 
 
 @client.event

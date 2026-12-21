@@ -14,7 +14,12 @@ if not token:
 
 class ArenaForge(discord.Client):
     async def setup_hook(self):
-        await tree.sync()
+        synced = await tree.sync()
+
+        print(f"Synced {len(synced)} commands")
+
+        for command in synced:
+            print(f"Registered: /{command.name}")
 
 
 intents = discord.Intents.default()

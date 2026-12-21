@@ -2,6 +2,7 @@ import os
 import discord
 from discord import app_commands
 from dotenv import load_dotenv
+from bot.commands.general import register_general_commands
 
 load_dotenv()
 
@@ -20,18 +21,12 @@ intents = discord.Intents.default()
 client = ArenaForge(intents=intents)
 tree = app_commands.CommandTree(client)
 
+register_general_commands(tree, client)
+
 
 @client.event
 async def on_ready():
     print(f"ArenaForge connected as {client.user}")
-
-
-@tree.command(name="ping", description="Check bot latency")
-async def ping(interaction: discord.Interaction):
-    latency = round(client.latency * 1000)
-    await interaction.response.send_message(
-        f"Pong! Latency: {latency} ms"
-    )
 
 
 client.run(token)

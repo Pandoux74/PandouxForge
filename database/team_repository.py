@@ -57,3 +57,28 @@ def create_team(guild_id, name, tag, game, captain_id):
 
     finally:
         connection.close()
+
+
+def list_teams(guild_id, page=1):
+
+    if page < 1:
+        raise ValueError("Page must be greater than zero.")
+
+    connection = sqlite3.connect(DB_PATH)
+
+    try:
+        cursor = connection.execute(
+            """
+            SELECT id, name, tag, game, captain_id
+            FROM teams
+            WHERE guild_id = ?
+            ORDER BY id
+            LIMIT ? OFFSET ?
+            """,
+            (str(guild_id), 11, (page - 1) * 10)
+        )
+
+        return cursor.fetchall()
+
+    finally:
+        connection.close()

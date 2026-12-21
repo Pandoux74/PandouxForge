@@ -82,3 +82,26 @@ def list_teams(guild_id, page=1):
 
     finally:
         connection.close()
+
+
+def get_team(guild_id, team_id):
+
+    if team_id < 1:
+        raise ValueError("Invalid team ID.")
+
+    connection = sqlite3.connect(DB_PATH)
+
+    try:
+        cursor = connection.execute(
+            """
+            SELECT id, name, tag, game, captain_id, created_at
+            FROM teams
+            WHERE guild_id = ? AND id = ?
+            """,
+            (str(guild_id), team_id)
+        )
+
+        return cursor.fetchone()
+
+    finally:
+        connection.close()

@@ -5,7 +5,7 @@ import sqlite3
 import discord
 from discord import app_commands
 
-from database.team_repository import create_team, list_teams
+from database.team_repository import create_team, list_teams, get_team
 
 
 def register_team_commands(tree):
@@ -157,6 +157,82 @@ def register_team_commands(tree):
             footer += f" | Next page: {page + 1}"
 
         embed.set_footer(text=footer)
+
+        await interaction.followup.send(
+            embed=embed,
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none()
+        )
+
+    @team_group.command(
+        name="info",
+        description="Display detailed team information"
+    )
+    @app_commands.describe(team_id="Unique team identifier")
+    async def info(
+        interaction: discord.Interaction,
+        team_id: int
+    ):
+
+        if interaction.guild_id is None:
+            await interaction.response.send_message(
+                "This command must be used on a server.",
+                ephemeral=True
+            )
+            return
+
+        await interaction.response.defer(ephemeral=True)
+
+        try:
+            team = await asyncio.to_thread(
+                get_team,
+                interaction.guild_id,
+                team_id
+            )
+
+        except ValueError as error:
+            await interaction.followup.send(
+                str(error),
+                ephemeral=True
+            )
+            return
+
+        except sqlite3.Error:
+            logging.exception("Failed to retrieve team")
+            await interaction.followup.send(
+                "A database error occurred.",
+                ephemeral=True
+            )
+            return
+
+        if team is None:
+            await interaction.followup.send(
+                "Team not found.",
+                ephemeral=True
+            )
+            return
+
+        team_id, name, tag, game, captain_id, created_at = team
+
+        embed = discord.Embed(
+            title=f"{name} [{tag}]",
+            description="ArenaForge — Team Profile",
+            color=0x7C3AED
+        )
+
+        embed.add_field(name="Team ID", value=str(team_id))
+        embed.add_field(name="Game", value=game)
+        embed.add_field(
+            name="Captain",
+            value=f"<@{captain_id}>"
+        )
+        embed.add_field(
+            name="Created at (UTC)",
+            value=str(created_at),
+            inline=False
+        )
+
+        embed.set_footer(text="ArenaForge | Team Management")
 
         await interaction.followup.send(
             embed=embed,

@@ -2,7 +2,10 @@ import os
 import discord
 from discord import app_commands
 from dotenv import load_dotenv
+
 from bot.commands.general import register_general_commands
+from bot.commands.teams import register_team_commands
+from database.init_db import init_db
 
 load_dotenv()
 
@@ -10,6 +13,8 @@ token = os.getenv("DISCORD_TOKEN")
 
 if not token:
     raise RuntimeError("DISCORD_TOKEN is missing")
+
+init_db()
 
 
 class ArenaForge(discord.Client):
@@ -27,6 +32,7 @@ client = ArenaForge(intents=intents)
 tree = app_commands.CommandTree(client)
 
 register_general_commands(tree, client)
+register_team_commands(tree)
 
 
 @client.event

@@ -26,5 +26,19 @@ CREATE TABLE IF NOT EXISTS team_members (
         ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS team_invitations (
+    team_id INTEGER NOT NULL,
+    user_id TEXT NOT NULL,
+    invited_by TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at DATETIME NOT NULL,
+
+    PRIMARY KEY (team_id, user_id),
+
+    FOREIGN KEY (team_id)
+        REFERENCES teams(id)
+        ON DELETE CASCADE
+);
+
 INSERT OR IGNORE INTO team_members (team_id, user_id)
 SELECT id, captain_id FROM teams;

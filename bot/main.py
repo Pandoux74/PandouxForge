@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from bot.commands.general import register_general_commands
 from bot.commands.teams import register_team_commands
 from bot.commands.members import register_member_commands
+from bot.commands.invitations import register_invitation_commands
 
 from database.init_db import init_db
 
@@ -36,6 +37,7 @@ tree = app_commands.CommandTree(client)
 register_general_commands(tree, client)
 register_team_commands(tree)
 register_member_commands(tree)
+register_invitation_commands(tree)
 
 
 @client.event

@@ -54,12 +54,21 @@ def migrate_team_ids():
         connection.execute("DROP TABLE teams")
         connection.execute("ALTER TABLE teams_new RENAME TO teams")
 
+        connection.execute(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_teams_scope
+            ON teams(id, guild_id, game_key)
+            """
+        )
+
         errors = connection.execute(
             "PRAGMA foreign_key_check"
         ).fetchall()
 
         if errors:
-            raise RuntimeError("Foreign key integrity check failed.")
+            raise RuntimeError(
+                "Foreign key integrity check failed."
+            )
 
         connection.commit()
 

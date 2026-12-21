@@ -5,7 +5,10 @@ import sqlite3
 import discord
 from discord import app_commands
 
-from database.invitation_repository import invite_member
+from database.invitation_repository import (
+    invite_member,
+    accept_invitation
+)
 
 
 def register_invitation_commands(tree):
@@ -76,10 +79,7 @@ def register_invitation_commands(tree):
             color=0x7C3AED
         )
 
-        embed.add_field(
-            name="Team ID",
-            value=str(team_id)
-        )
+        embed.add_field(name="Team ID", value=str(team_id))
 
         embed.add_field(
             name="Server",
@@ -89,6 +89,12 @@ def register_invitation_commands(tree):
         embed.add_field(
             name="Invited by",
             value=interaction.user.mention
+        )
+
+        embed.add_field(
+            name="How to accept",
+            value=f"Use `/team join team_id:{team_id}` on the server.",
+            inline=False
         )
 
         embed.add_field(
@@ -115,6 +121,70 @@ def register_invitation_commands(tree):
 
         await interaction.followup.send(
             f"Invitation successfully sent to {player.mention}!",
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none()
+        )
+
+    @team_group.command(
+        name="join",
+        description="Accept an invitation to join a team"
+    )
+    @app_commands.describe(team_id="Unique team identifier")
+    async def join(
+        interaction: discord.Interaction,
+        team_id: int
+    ):
+
+        if interaction.guild_id is None:
+            await interaction.response.send_message(
+                "This command must be used on a server.",
+                ephemeral=True
+            )
+            return
+
+        await interaction.response.defer(ephemeral=True)
+
+        try:
+            name, tag = await asyncio.to_thread(
+                accept_invitation,
+                interaction.guild_id,
+                team_id,
+                interaction.user.id
+            )
+
+        except ValueError as error:
+            await interaction.followup.send(
+                str(error),
+                ephemeral=True
+            )
+            return
+
+        except sqlite3.Error:
+            logging.exception("Failed to accept invitation")
+
+            await interaction.followup.send(
+                "A database error occurred.",
+                ephemeral=True
+            )
+            return
+
+        embed = discord.Embed(
+            title="Invitation accepted!",
+            description=f"Welcome to {name} [{tag}]!",
+            color=0x22C55E
+        )
+
+        embed.add_field(name="Team ID", value=str(team_id))
+
+        embed.add_field(
+            name="Player",
+            value=interaction.user.mention
+        )
+
+        embed.set_footer(text="ArenaForge | Team Management")
+
+        await interaction.followup.send(
+            embed=embed,
             ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none()
         )

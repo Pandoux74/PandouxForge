@@ -7,6 +7,8 @@
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![ArenaForge CI](https://github.com/Pandoux74/PandouxForge/actions/workflows/tests.yml/badge.svg)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 ## Project Overview
 

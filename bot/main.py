@@ -10,6 +10,7 @@ from bot.commands.invitations import register_invitation_commands
 from bot.commands.roster_actions import register_roster_commands
 from bot.commands.ownership import register_ownership_commands
 from bot.commands.tournaments import register_tournament_commands
+from bot.commands.tournament_views import register_tournament_views
 
 from database.init_db import init_db
 
@@ -44,6 +45,7 @@ register_invitation_commands(tree)
 register_roster_commands(tree)
 register_ownership_commands(tree)
 register_tournament_commands(tree)
+register_tournament_views(tree)
 
 
 @client.event

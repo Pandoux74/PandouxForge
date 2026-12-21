@@ -14,6 +14,7 @@ from bot.commands.tournament_views import register_tournament_views
 from bot.commands.registrations import register_registration_commands
 from bot.commands.tournament_participants import register_participant_commands
 from bot.commands.tournament_control import register_tournament_control
+from bot.commands.matches import register_match_commands
 
 from database.init_db import init_db
 
@@ -52,6 +53,7 @@ register_tournament_views(tree)
 register_registration_commands(tree)
 register_participant_commands(tree)
 register_tournament_control(tree)
+register_match_commands(tree)
 
 
 @client.event
